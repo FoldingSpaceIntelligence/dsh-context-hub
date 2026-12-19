@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "title": {
+    "en": "FoldingSpace Intelligence DSH plugins",
+    "zh": "FoldingSpace Intelligence 的 DSH 插件"
+  },
+  "description": {
+    "en": "Plugins published by FoldingSpace Intelligence for DeepSeek Harness.",
+    "zh": "FoldingSpace Intelligence 发布的 DeepSeek Harness 插件。"
+  },
+  "metadata": {
+    "categories": {
+      "workflow": {
+        "title": {
+          "en": "Workflow",
+          "zh": "工作流"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "@foldingspaceintelligence/dsh-context-hub",
+      "title": {
+        "en": "Context Hub",
+        "zh": "Context 中枢"
+      },
+      "description": {
+        "en": "Open an Agent Context Hub in DSH: enter the gateway, sign in with Feishu and read the network organization graph and unified shared context.",
+        "zh": "在 DSH 中进入 Agent Context 中枢：填写网关地址、用飞书登录，只读查看网络内公司的组织架构和统一共享上下文。"
+      },
+      "icon": "https://cdn.jsdelivr.net/gh/FoldingSpaceIntelligence/dsh-context-hub@main/icon.svg",
+      "author": "FoldingSpace Intelligence",
+      "homepage": "https://github.com/FoldingSpaceIntelligence/dsh-context-hub#readme",
+      "repository": {
+        "url": "https://github.com/FoldingSpaceIntelligence/dsh-context-hub"
+      },
+      "metadata": {
+        "category": "workflow",
+        "keywords": [
+          "deepseek-harness",
+          "dsh-plugin",
+          "agent-context",
+          "organization-graph",
+          "feishu"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797683954,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/FoldingSpaceIntelligence/dsh-context-hub",
+            "commit": "4a7944e7c2e6afb76fa16432005a7021fd166813"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
