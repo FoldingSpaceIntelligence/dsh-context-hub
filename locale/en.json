@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Context Hub",
+    "description": "Open an Agent Context Hub in DSH: enter the gateway, sign in with Feishu and read the network's organization graph and unified shared context.",
+    "detail": "docs/DETAIL.md"
+  }
+}

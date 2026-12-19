@@ -1,0 +1,56 @@
+{
+  "name": "@foldingspaceintelligence/dsh-context-hub",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "DeepSeek Harness panel for Agent Context Hub: enter a gateway, sign in with Feishu, and read the network organization graph and unified shared context.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "agent-context",
+    "organization-graph",
+    "feishu"
+  ],
+  "homepage": "https://github.com/FoldingSpaceIntelligence/dsh-context-hub#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FoldingSpaceIntelligence/dsh-context-hub.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FoldingSpaceIntelligence/dsh-context-hub/issues"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "hub-viewer.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test *.test.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}
