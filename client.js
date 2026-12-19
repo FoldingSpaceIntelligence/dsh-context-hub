@@ -91,6 +91,7 @@ window.__ModuleLoader__.load({
       'app.retry': '重试',
       'app.ready': '应用已创建',
       'app.appId': 'App ID',
+      'app.appName': '应用名称',
       'app.profile': 'lark-cli profile',
       'app.brand': '品牌',
       'app.secretStored': 'App Secret 已保存在本机 lark-cli 凭据存储中，页面不显示。',
@@ -103,6 +104,9 @@ window.__ModuleLoader__.load({
       'app.publishNone': '尚未提交发布审核。',
       'app.publishSubmitted': '已提交审核 · 版本 {version}',
       'app.reviewSubmitted': '已成功向飞书提交发布审核。',
+      'app.refreshReview': '刷新审核状态',
+      'app.refreshingReview': '正在读取飞书审核状态…',
+      'app.reviewRefreshed': '已读取飞书应用的最新审核状态。',
       'app.submitUnavailable': '当前没有可用的 lark-cli，无法提交发布审核。',
     }
 
@@ -192,6 +196,7 @@ window.__ModuleLoader__.load({
       'app.retry': 'Retry',
       'app.ready': 'App created',
       'app.appId': 'App ID',
+      'app.appName': 'App name',
       'app.profile': 'lark-cli profile',
       'app.brand': 'Brand',
       'app.secretStored': 'App Secret is stored in lark-cli’s local credential store and is not shown on this page.',
@@ -204,6 +209,9 @@ window.__ModuleLoader__.load({
       'app.publishNone': 'No release review has been submitted yet.',
       'app.publishSubmitted': 'Submitted for review · version {version}',
       'app.reviewSubmitted': 'Successfully submitted the release review to Feishu.',
+      'app.refreshReview': 'Refresh review status',
+      'app.refreshingReview': 'Reading Feishu review status…',
+      'app.reviewRefreshed': 'Read the latest review status from Feishu.',
       'app.submitUnavailable': 'lark-cli is not available, so the review cannot be submitted.',
     }
 
@@ -402,6 +410,7 @@ window.__ModuleLoader__.load({
           if (!response.ok || !data?.ok) throw new Error(data?.error || `HTTP ${response.status}`)
           setApp(data)
           if (action === 'submit-review' && data.publish?.status === 'submitted') setNotice(t('app.reviewSubmitted'))
+          if (action === 'refresh-review') setNotice(t('app.reviewRefreshed'))
         } catch (e) { setError(String(e?.message || e)) } finally { setBusy('') }
       }
       async function load() {
@@ -448,9 +457,11 @@ window.__ModuleLoader__.load({
 
       const publishStatus = publish.status === 'submitted'
         ? h('div', { className: 'ch-notice', role: 'status' }, t('app.publishSubmitted').replace('{version}', publish.version || '—'), publish.versionId ? ` · ${publish.versionId}` : '')
-        : publish.status === 'manual_required' || publish.status === 'error'
-          ? h('div', { className: 'ch-warn', role: 'note' }, publish.message)
-          : h('div', { className: 'ch-sub' }, t('app.publishNone'))
+        : publish.status === 'none'
+          ? h('div', { className: 'ch-sub' }, t('app.publishNone'))
+          : publish.status === 'approved' || publish.status === 'reviewing' || publish.status === 'not_submitted'
+            ? h('div', { className: 'ch-notice', role: 'status' }, publish.message)
+            : h('div', { className: 'ch-warn', role: 'note' }, publish.message)
 
       const readyBlock = ready && h(React.Fragment, null,
         h('div', { className: 'ch-app-body' },
@@ -461,17 +472,19 @@ window.__ModuleLoader__.load({
               h('b', { style: { marginTop: '6px' } }, t('app.brand')), h('div', null, app.brand || 'feishu')),
             h('div', { className: 'ch-actions', style: { marginTop: '7px' } },
               h('button', { type: 'button', className: 'ch-btn ghost', onClick: copyId }, copied ? t('app.copied') : t('app.copy')),
+              app.available && h('button', { type: 'button', className: 'ch-btn ghost', disabled: !!busy, onClick: () => act('refresh-review') }, busy === 'refresh-review' ? t('app.refreshingReview') : t('app.refreshReview')),
               app.reviewUrl && h('a', { className: 'ch-btn', href: app.reviewUrl, target: '_blank', rel: 'noopener noreferrer' }, t('app.openReview'))),
             h('div', { className: 'ch-sub', style: { marginTop: '8px' } }, t('app.secretStored')))),
         h('div', { style: { marginTop: '12px' } },
           publishStatus,
           !app.available && h('div', { className: 'ch-warn', role: 'note', style: { marginTop: '8px' } }, t('app.submitUnavailable')),
           h('div', { className: 'ch-actions', style: { marginTop: '8px' } },
-            app.available && ['none', 'error'].includes(publish.status) && h('button', { type: 'button', className: 'ch-btn primary', disabled: !!busy, onClick: () => act('submit-review') }, busy === 'submit-review' ? t('app.submitting') : t('app.submitReview')))))
+            app.available && ['none', 'error', 'not_submitted', 'rejected'].includes(publish.status) && h('button', { type: 'button', className: 'ch-btn primary', disabled: !!busy, onClick: () => act('submit-review') }, busy === 'submit-review' ? t('app.submitting') : t('app.submitReview')))))
 
       return h('section', { className: 'ch-card' },
         h('div', { className: 'ch-app-head' },
           h('h2', null, t('app.title')),
+          app.appName && h('span', { className: 'ch-chip' }, app.appName),
           pending && h('span', { className: 'ch-badge' }, t('app.pending')),
           ready && h('span', { className: 'ch-badge good' }, t('app.ready'))),
         h('p', { className: 'ch-sub', style: { margin: '6px 0 0' } }, t('app.intro')),

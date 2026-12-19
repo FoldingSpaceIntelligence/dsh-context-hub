@@ -34,8 +34,11 @@ test('official lark-cli one-click flow exposes only app metadata; secret stays o
       fs.writeFileSync(out, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
       return callback(null, '', '')
     }
+    if (args.includes('api') && args.includes('GET')) {
+      return callback(null, JSON.stringify({ ok: true, identity: 'bot', data: { has_more: false, items: [{ app_name: 'Agent Context Hub', version: '1.0.0', version_id: 'oav_live', status: 1 }] } }), '')
+    }
     if (args.includes('api') && args.includes('POST')) {
-      if (apiMode === 'submitted') return callback(null, JSON.stringify({ code: 0, data: { version: '1.0.0', version_id: 'oav_version_1' } }), '')
+      if (apiMode === 'submitted') return callback(null, JSON.stringify({ ok: true, identity: 'bot', data: { version: '1.0.0', version_id: 'oav_version_1' } }), '')
       const failure = new Error('exit 1')
       failure.stdout = JSON.stringify({ code: 210001, msg: 'As the app was not created in our developer console, it cannot be released using this API.' })
       return callback(failure, failure.stdout, '')
@@ -63,6 +66,8 @@ test('official lark-cli one-click flow exposes only app metadata; secret stays o
   const ready = setup.status()
   assert.equal(ready.phase, 'ready')
   assert.equal(ready.appId, 'cli_ctx123abc')
+  assert.equal(ready.appName, 'Agent Context Hub')
+  assert.equal(ready.publish.status, 'approved')
   assert.equal(ready.secretStored, true)
   assert.equal(ready.verificationUrl, null)
   assert.equal(JSON.stringify(ready).includes('DO_NOT_LEAK_SECRET'), false)
@@ -73,7 +78,7 @@ test('official lark-cli one-click flow exposes only app metadata; secret stays o
   const submitted = await setup.submitReview()
   assert.equal(submitted.publish.status, 'submitted')
   assert.equal(submitted.publish.versionId, 'oav_version_1')
-  const apiCall = calls.find(args => args.includes('api'))
+  const apiCall = calls.find(args => args.includes('api') && args.includes('POST'))
   assert.ok(apiCall.includes('/open-apis/application/v7/applications/cli_ctx123abc/publish'))
   assert.equal(JSON.parse(apiCall[apiCall.indexOf('--data') + 1]).version, '1.0.0')
   assert.equal(apiCall[apiCall.indexOf('--as') + 1], 'bot')

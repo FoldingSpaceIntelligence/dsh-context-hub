@@ -82,6 +82,7 @@ export function apply(ctx, config = {}) {
         const action = String(body.action || '')
         if (action === 'start') return sendJson(response, 200, { ok: true, ...await feishuApp.start() })
         if (action === 'submit-review') return sendJson(response, 200, { ok: true, ...await feishuApp.submitReview(body) })
+        if (action === 'refresh-review') return sendJson(response, 200, { ok: true, ...await feishuApp.refreshReview() })
         throw new Error('不支持的飞书应用配置操作')
       } catch (error) { return sendJson(response, 400, { ok: false, error: String(error?.message || error) }) }
     },

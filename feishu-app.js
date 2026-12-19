@@ -77,7 +77,7 @@ export function createFeishuAppSetup({ appFile, cliPath, spawnImpl = spawn, exec
   function snapshot(extra = {}) {
     return {
       available: Boolean(cliPath), phase, profileName: PROFILE_NAME, brand: BRAND,
-      appId: record?.appId || null, createdAt: record?.createdAt || null,
+      appId: record?.appId || null, appName: record?.appName || null, createdAt: record?.createdAt || null,
       verificationUrl: verificationUrl || null, qrDataUrl: qrDataUrl || null,
       error: error || '', secretStored: Boolean(record?.appId),
       secretStorage: 'lark-cli 本机凭据存储（不显示 App Secret）',
@@ -85,6 +85,29 @@ export function createFeishuAppSetup({ appFile, cliPath, spawnImpl = spawn, exec
       consoleUrl: record?.appId ? `https://open.feishu.cn/app/${record.appId}` : null,
       publish: publish || { status: 'none' }, ...extra,
     }
+  }
+
+  async function syncReviewStatus() {
+    if (!record?.appId) return
+    try {
+      const result = await runCli(['--profile', PROFILE_NAME, 'api', 'GET', `/open-apis/application/v6/applications/${record.appId}/app_versions`, '--params', JSON.stringify({ lang: 'zh_cn', page_size: 10 }), '--as', 'bot'], { timeoutMs: 20000 })
+      const parsed = parseJson(result.stdout)
+      if (parsed?.ok === false) return
+      const items = parsed?.data?.items || parsed?.items || []
+      const latest = items[0]
+      if (!latest) return
+      if (latest.app_name) record.appName = latest.app_name
+      const statuses = { 1: 'approved', 2: 'rejected', 3: 'reviewing', 4: 'not_submitted' }
+      const status = statuses[latest.status] || 'unknown'
+      const message = status === 'approved' ? `版本 ${latest.version || '—'} 已通过飞书审核并发布。`
+        : status === 'reviewing' ? `版本 ${latest.version || '—'} 正在飞书审核中。`
+          : status === 'rejected' ? `版本 ${latest.version || '—'} 审核被驳回，请到开发者后台查看原因并重新提交。`
+            : status === 'not_submitted' ? `版本 ${latest.version || '—'} 已创建，但尚未提交审核。`
+              : '飞书返回了未知的审核状态。'
+      publish = { status, version: latest.version || '', versionId: latest.version_id || '', message, checkedAt: new Date().toISOString() }
+      record.publish = publish
+      persist()
+    } catch { /* status refresh is best effort; the creation result and appId stay valid */ }
   }
 
   async function readProfile() {
@@ -103,6 +126,7 @@ export function createFeishuAppSetup({ appFile, cliPath, spawnImpl = spawn, exec
     const info = await readProfile()
     record = { profileName: PROFILE_NAME, appId: info.appId, brand: info.brand, createdAt: new Date().toISOString(), publish: null }
     persist(); phase = 'ready'; error = ''
+    await syncReviewStatus()
     return true
   }
 
@@ -124,6 +148,7 @@ export function createFeishuAppSetup({ appFile, cliPath, spawnImpl = spawn, exec
         const info = await readProfile()
         record = { profileName: PROFILE_NAME, appId: info.appId, brand: info.brand, createdAt: new Date().toISOString(), publish: null }
         persist(); publish = null; phase = 'ready'; verificationUrl = ''; qrDataUrl = ''; error = ''
+        await syncReviewStatus()
         return
       } catch (failure) { lastError = failure; await new Promise(resolve => setTimeout(resolve, 350)) }
     }
@@ -168,12 +193,15 @@ export function createFeishuAppSetup({ appFile, cliPath, spawnImpl = spawn, exec
     try {
       const result = await runCli(['--profile', PROFILE_NAME, 'api', 'POST', `/open-apis/application/v7/applications/${record.appId}/publish`, '--data', JSON.stringify(body), '--as', 'bot'])
       const parsed = parseJson(result.stdout)
-      if (!parsed || parsed.code !== 0) throw Object.assign(new Error(parsed?.msg || '飞书发布接口没有返回成功'), { parsed })
-      publish = { status: 'submitted', version: parsed.data?.version || version, versionId: parsed.data?.version_id || '', submittedAt: new Date().toISOString(), message: '已提交飞书发布审核。' }
+      if (!parsed || parsed.ok === false || (parsed.code !== undefined && parsed.code !== 0)) throw Object.assign(new Error(parsed?.msg || parsed?.error?.message || '飞书发布接口没有返回成功'), { parsed })
+      const data = parsed.data || parsed
+      publish = { status: 'submitted', version: data.version || version, versionId: data.version_id || '', submittedAt: new Date().toISOString(), message: '已提交飞书发布审核。' }
     } catch (failure) {
       const parsed = failure?.parsed || parseJson(failure?.stdout)
-      const message = cleanError(parsed?.msg || failure)
-      if (parsed?.code === 210001 || /developer console|开发者后台|机器人助手/i.test(message)) {
+      const stderr = parseJson(failure?.stderr)
+      const apiError = stderr?.error || parsed?.error || {}
+      const message = cleanError(apiError.message || parsed?.msg || failure)
+      if ((apiError.code ?? parsed?.code) === 210001 || /developer console|开发者后台|机器人助手/i.test(message)) {
         publish = { status: 'manual_required', message: '这个应用由飞书一键助手创建，飞书 API 不允许代提交发布审核。请点击“打开发布/审核页面”在开发者后台创建版本并提交审核。', attemptedAt: new Date().toISOString() }
       } else publish = { status: 'error', message, attemptedAt: new Date().toISOString() }
     }
@@ -181,9 +209,15 @@ export function createFeishuAppSetup({ appFile, cliPath, spawnImpl = spawn, exec
     return snapshot()
   }
 
+  async function refreshReview() {
+    if (!record?.appId) throw new Error('还没有可刷新的飞书应用')
+    await syncReviewStatus()
+    return snapshot()
+  }
+
   function stop() {
     if (child) { try { child.kill('SIGTERM') } catch { /* already gone */ } child = null }
   }
 
-  return { file, status: snapshot, start, submitReview, stop }
+  return { file, status: snapshot, start, submitReview, refreshReview, stop }
 }

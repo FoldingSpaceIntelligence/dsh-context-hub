@@ -29,6 +29,8 @@ The panel also includes a **专用飞书应用** section that calls the official
 
 After the app exists, the panel can try Feishu's `POST /open-apis/application/v7/applications/:app_id/publish` through the configured profile. Feishu documents that this API only supports apps created in the developer console and may reject apps created via the one-click assistant; in that case the panel reports the refusal honestly and opens the app's developer-console release page so the owner can submit review manually. Losing that API call never fabricates a submitted state.
 
+The panel also reads the real app-version list from Feishu with the new app's bot identity and shows **approved / reviewing / rejected / not submitted**, with the version and version ID. A **refresh review status** action re-reads it without resubmitting. In the observed official one-click flow, the created version 1.0.0 was already approved and published (`status: 1`); the panel displays that fact instead of claiming review is pending.
+
 ## Development / test
 
 ```sh
