@@ -34,8 +34,11 @@ test('official lark-cli one-click flow exposes only app metadata; secret stays o
       fs.writeFileSync(out, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
       return callback(null, '', '')
     }
-    if (args.includes('api') && args.includes('GET')) {
+    if (args.includes('api') && args.includes('GET') && args.some(arg => String(arg).endsWith('/app_versions'))) {
       return callback(null, JSON.stringify({ ok: true, identity: 'bot', data: { has_more: false, items: [{ app_name: 'Agent Context Hub', version: '1.0.0', version_id: 'oav_live', status: 1 }] } }), '')
+    }
+    if (args.includes('api') && args.includes('GET')) {
+      return callback(null, JSON.stringify({ ok: true, identity: 'bot', data: { app: { app_id: 'cli_ctx123abc', redirect_urls: ['https://context.example/auth/feishu/callback'] } } }), '')
     }
     if (args.includes('api') && args.includes('POST')) {
       if (apiMode === 'submitted') return callback(null, JSON.stringify({ ok: true, identity: 'bot', data: { version: '1.0.0', version_id: 'oav_version_1' } }), '')
@@ -68,6 +71,7 @@ test('official lark-cli one-click flow exposes only app metadata; secret stays o
   assert.equal(ready.appId, 'cli_ctx123abc')
   assert.equal(ready.appName, 'Agent Context Hub')
   assert.equal(ready.publish.status, 'approved')
+  assert.deepEqual(ready.redirectUrls, ['https://context.example/auth/feishu/callback'])
   assert.equal(ready.secretStored, true)
   assert.equal(ready.verificationUrl, null)
   assert.equal(JSON.stringify(ready).includes('DO_NOT_LEAK_SECRET'), false)

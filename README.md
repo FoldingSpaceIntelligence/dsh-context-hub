@@ -31,6 +31,8 @@ After the app exists, the panel can try Feishu's `POST /open-apis/application/v7
 
 The panel also reads the real app-version list from Feishu with the new app's bot identity and shows **approved / reviewing / rejected / not submitted**, with the version and version ID. A **refresh review status** action re-reads it without resubmitting. In the observed official one-click flow, the created version 1.0.0 was already approved and published (`status: 1`); the panel displays that fact instead of claiming review is pending.
 
+The same refresh reads the app's public **OAuth redirect URLs** and displays them, with an **Open security settings** link. If none is registered, the panel warns that the gateway's `/auth/feishu/callback` must be added before the browser login can work. It never reads or echoes the App Secret.
+
 ## Development / test
 
 ```sh

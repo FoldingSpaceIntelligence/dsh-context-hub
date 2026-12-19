@@ -82,13 +82,24 @@ export function createFeishuAppSetup({ appFile, cliPath, spawnImpl = spawn, exec
       error: error || '', secretStored: Boolean(record?.appId),
       secretStorage: 'lark-cli 本机凭据存储（不显示 App Secret）',
       reviewUrl: record?.appId ? `https://open.feishu.cn/app/${record.appId}/version` : null,
+      securityUrl: record?.appId ? `https://open.feishu.cn/app/${record.appId}/safe` : null,
       consoleUrl: record?.appId ? `https://open.feishu.cn/app/${record.appId}` : null,
+      redirectUrls: Array.isArray(record?.redirectUrls) ? record.redirectUrls : [],
       publish: publish || { status: 'none' }, ...extra,
     }
   }
 
   async function syncReviewStatus() {
     if (!record?.appId) return
+    try {
+      const infoResult = await runCli(['--profile', PROFILE_NAME, 'api', 'GET', `/open-apis/application/v6/applications/${record.appId}`, '--params', JSON.stringify({ lang: 'zh_cn' }), '--as', 'bot'], { timeoutMs: 20000 })
+      const infoParsed = parseJson(infoResult.stdout)
+      const info = infoParsed?.data?.app || infoParsed?.data || infoParsed?.app || {}
+      if (Array.isArray(info.redirect_urls)) {
+        record.redirectUrls = info.redirect_urls.filter(value => typeof value === 'string').slice(0, 100)
+        persist()
+      }
+    } catch { /* app metadata refresh is best effort */ }
     try {
       const result = await runCli(['--profile', PROFILE_NAME, 'api', 'GET', `/open-apis/application/v6/applications/${record.appId}/app_versions`, '--params', JSON.stringify({ lang: 'zh_cn', page_size: 10 }), '--as', 'bot'], { timeoutMs: 20000 })
       const parsed = parseJson(result.stdout)
