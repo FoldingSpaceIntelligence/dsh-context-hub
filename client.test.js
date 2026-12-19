@@ -56,7 +56,7 @@ test('panel renders the signed-in read-only network organization graph and unifi
   }
   walk(tree)
   const text = parts.join(' ')
-  for (const expected of ['Agent Context 中枢', 'Partner Network', 'Feishu Reader', '只读视图', '组织架构', '统一上下文 · 网络共享条目', 'Alpha Co', 'Beta Studio', 'Engineering', 'Firmware', 'Chris', 'Firmware Engineer', 'Alpha Bot', '电子工牌', 'Shared public company goal']) {
+  for (const expected of ['Agent Context Hub', 'Partner Network', 'Feishu Reader', '只读视图', '组织架构', '统一上下文 · 网络共享条目', 'Alpha Co', 'Beta Studio', 'Engineering', 'Firmware', 'Chris', 'Firmware Engineer', 'Alpha Bot', '电子工牌', 'Shared public company goal']) {
     assert.equal(text.includes(expected), true, expected)
   }
   assert.equal(JSON.stringify(tree).includes('ucn_'), false)

@@ -15,14 +15,14 @@ const LOOPBACK = new Set(['localhost', '127.0.0.1', '::1', '[::1]'])
 
 export function normalizeHubEndpoint(raw) {
   const value = String(raw || '').trim()
-  if (!value) throw new Error('请填写 Context 中枢网关地址')
-  if (value.length > 500) throw new Error('Context 中枢地址过长')
+  if (!value) throw new Error('请填写 Context Hub 网关地址')
+  if (value.length > 500) throw new Error('Context Hub 地址过长')
   let url
-  try { url = new URL(value) } catch { throw new Error('Context 中枢地址不是有效 URL') }
+  try { url = new URL(value) } catch { throw new Error('Context Hub 地址不是有效 URL') }
   if (url.username || url.password) throw new Error('地址不能包含用户名或密码')
   if (url.search || url.hash) throw new Error('地址不能包含查询参数或片段')
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && LOOPBACK.has(url.hostname))) {
-    throw new Error('Context 中枢地址必须是 HTTPS；本机调试可用 http://127.0.0.1 或 http://localhost')
+    throw new Error('Context Hub 地址必须是 HTTPS；本机调试可用 http://127.0.0.1 或 http://localhost')
   }
   url.pathname = url.pathname.replace(/\/+$/, '')
   return url.toString().replace(/\/+$/, '')
@@ -127,24 +127,24 @@ export function createHubViewer({ credentialsFile, fetchImpl = fetch, timeoutMs 
         ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
       })
       const raw = await response.text()
-      if (raw.length > 4 * 1024 * 1024) throw new Error('Context 中枢响应过大')
+      if (raw.length > 4 * 1024 * 1024) throw new Error('Context Hub 响应过大')
       let parsed = null
-      try { parsed = raw ? JSON.parse(raw) : {} } catch { throw new Error(`Context 中枢返回非 JSON（HTTP ${response.status}）`) }
-      if (!response.ok || parsed?.ok === false) throw new Error(parsed?.error || `Context 中枢 HTTP ${response.status}`)
+      try { parsed = raw ? JSON.parse(raw) : {} } catch { throw new Error(`Context Hub 返回非 JSON（HTTP ${response.status}）`) }
+      if (!response.ok || parsed?.ok === false) throw new Error(parsed?.error || `Context Hub HTTP ${response.status}`)
       return parsed
     } catch (error) {
-      if (error?.name === 'AbortError') throw new Error('Context 中枢请求超时')
+      if (error?.name === 'AbortError') throw new Error('Context Hub 请求超时')
       throw error
     } finally { clearTimeout(timer) }
   }
 
   async function ensureGateway(endpoint) {
     let health
-    try { health = await request(endpoint, '/v1/health') } catch (error) { throw new Error(`该入口不是 Agent Context 中枢或服务不可用：${cleanErrorMessage(error)}`) }
-    if (!health.ok || health.service !== 'unified-context-gateway') throw new Error('该入口不是 Agent Context 中枢')
+    try { health = await request(endpoint, '/v1/health') } catch (error) { throw new Error(`该入口不是 Agent Context Hub 或服务不可用：${cleanErrorMessage(error)}`) }
+    if (!health.ok || health.service !== 'unified-context-gateway') throw new Error('该入口不是 Agent Context Hub')
     const [major = 0, minor = 0] = String(health.version || '0').split('.').map(Number)
-    if (!(major >= 1 || (major === 0 && minor >= 4))) throw new Error('这个 Context 中枢版本过旧；需要 v0.4.0 或更新版本才支持飞书成员登录')
-    if (!health.auth?.configured) throw new Error('这个 Context 中枢还没有配置飞书登录')
+    if (!(major >= 1 || (major === 0 && minor >= 4))) throw new Error('这个 Context Hub 版本过旧；需要 v0.4.0 或更新版本才支持飞书成员登录')
+    if (!health.auth?.configured) throw new Error('这个 Context Hub 还没有配置飞书登录')
     return health
   }
 
@@ -163,7 +163,7 @@ export function createHubViewer({ credentialsFile, fetchImpl = fetch, timeoutMs 
     const endpoint = normalizeHubEndpoint(endpointInput)
     await ensureGateway(endpoint)
     const result = await request(endpoint, '/v1/networks')
-    if (!Array.isArray(result.networks)) throw new Error('Context 中枢没有返回网络列表')
+    if (!Array.isArray(result.networks)) throw new Error('Context Hub 没有返回网络列表')
     return { endpoint, networks: result.networks.slice(0, 100).map(n => ({
       id: text(n.id, 100), name: text(n.name, 120),
       counts: { organizations: Number(n.counts?.organizations) || 0, people: Number(n.counts?.people) || 0, sharedItems: Number(n.counts?.sharedItems) || 0 },
@@ -171,12 +171,12 @@ export function createHubViewer({ credentialsFile, fetchImpl = fetch, timeoutMs 
   }
 
   async function begin(endpointInput, networkId) {
-    if (state.session?.token) throw new Error('已登录一个 Context 中枢；切换前请先退出当前登录')
+    if (state.session?.token) throw new Error('已登录一个 Context Hub；切换前请先退出当前登录')
     const discovered = await discover(endpointInput)
     let chosenId = networkId ? String(networkId) : ''
     if (!chosenId) {
-      if (discovered.networks.length === 0) throw new Error('这个 Context 中枢还没有创建任何网络')
-      if (discovered.networks.length > 1) throw new Error('这个中枢有多个网络，请先选择一个网络')
+      if (discovered.networks.length === 0) throw new Error('这个 Context Hub 还没有创建任何网络')
+      if (discovered.networks.length > 1) throw new Error('这个 Context Hub 有多个网络，请先选择一个网络')
       chosenId = discovered.networks[0].id
     }
     if (!discovered.networks.some(n => n.id === chosenId)) throw new Error('所选网络不存在或已被移除')
@@ -184,10 +184,10 @@ export function createHubViewer({ credentialsFile, fetchImpl = fetch, timeoutMs 
     let started
     try {
       started = await request(discovered.endpoint, '/v1/auth/feishu/start', { method: 'POST', body: { action: 'login', networkId: chosenId } })
-      if (!started.flowId || !started.verificationUrl) throw new Error('Context 中枢没有返回登录流程')
+      if (!started.flowId || !started.verificationUrl) throw new Error('Context Hub 没有返回登录流程')
       const authUrl = new URL(started.verificationUrl)
       const sameOrigin = authUrl.origin === new URL(discovered.endpoint).origin
-      if (authUrl.protocol !== 'https:' && !(authUrl.protocol === 'http:' && sameOrigin && LOOPBACK.has(authUrl.hostname))) throw new Error('中枢返回了不安全的飞书登录链接')
+      if (authUrl.protocol !== 'https:' && !(authUrl.protocol === 'http:' && sameOrigin && LOOPBACK.has(authUrl.hostname))) throw new Error('Context Hub 返回了不安全的飞书登录链接')
       const expiresIn = Math.max(60, Math.min(1800, Number(started.expiresIn) || 600))
       pending = { endpoint: discovered.endpoint, flowId: started.flowId, verificationUrl: String(started.verificationUrl), userCode: String(started.userCode || ''), provider: started.provider || 'feishu', expiresAt: Date.now() + expiresIn * 1000 }
     } catch (error) {
@@ -202,10 +202,10 @@ export function createHubViewer({ credentialsFile, fetchImpl = fetch, timeoutMs 
     const result = await request(pending.endpoint, `/v1/auth/feishu/login/poll?flowId=${encodeURIComponent(pending.flowId)}`)
     if (result.status === 'pending') return publicState({ authStatus: 'pending' })
     if (result.status !== 'approved') { pending = null; return publicState({ authStatus: result.status || 'expired' }) }
-    if (typeof result.token !== 'string' || !/^ucn_[\w-]{20,}$/.test(result.token)) throw new Error('Context 中枢的登录回执无效')
+    if (typeof result.token !== 'string' || !/^ucn_[\w-]{20,}$/.test(result.token)) throw new Error('Context Hub 的登录回执无效')
     const network = sanitizeNetwork(result.network)
     const person = sanitizePerson(result.person || result.member)
-    if (!network?.id || !person?.id) throw new Error('Context 中枢没有返回完整的登录身份')
+    if (!network?.id || !person?.id) throw new Error('Context Hub 没有返回完整的登录身份')
     state.session = { endpoint: pending.endpoint, token: result.token, network, person, provider: result.authMethod || pending.provider, joinedAt: new Date().toISOString() }
     pending = null; snapshot = null; lastRefresh = null; lastError = ''
     write()
@@ -214,7 +214,7 @@ export function createHubViewer({ credentialsFile, fetchImpl = fetch, timeoutMs 
 
   async function refresh() {
     const session = state.session
-    if (!session?.token) throw new Error('尚未登录 Context 中枢')
+    if (!session?.token) throw new Error('尚未登录 Context Hub')
     try {
       const [organizationsResult, contextResult] = await Promise.all([
         request(session.endpoint, '/v1/organizations', { token: session.token }),

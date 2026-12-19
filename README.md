@@ -10,7 +10,7 @@ In DSH Desktop → **Plugins** → enable **Custom plugin indexes**, then add th
 https://github.com/FoldingSpaceIntelligence/dsh-context-hub
 ```
 
-Install **Context Hub / Context 中枢**, then open the sidebar entry. The repository root is the bundle (`package.json`, `cordis.patch.yml`, `client.js`, `index.js`) and `index.json` pins the source commit.
+Install **Context Hub**, then open the sidebar entry. The repository root is the bundle (`package.json`, `cordis.patch.yml`, `client.js`, `index.js`) and `index.json` pins the source commit.
 
 ## Use
 

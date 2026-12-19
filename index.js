@@ -122,7 +122,7 @@ export function apply(ctx, config = {}) {
         if (action === 'poll') return sendJson(response, 200, { ok: true, ...await viewer.poll() })
         if (action === 'refresh') return sendJson(response, 200, { ok: true, ...await viewer.refresh() })
         if (action === 'disconnect') return sendJson(response, 200, { ok: true, ...viewer.disconnect() })
-        throw new Error('不支持的 Context 中枢操作')
+        throw new Error('不支持的 Context Hub操作')
       } catch (error) { return sendJson(response, 400, { ok: false, error: String(error?.message || error) }) }
     },
   }), 'context-hub: actions')

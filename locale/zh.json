@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Context 中枢",
-    "description": "在 DSH 中进入 Agent Context 中枢：填写网关地址、用飞书登录，只读查看网络内公司的组织架构和统一共享上下文。",
+    "title": "Context Hub",
+    "description": "在 DSH 中进入 Agent Context Hub：填写网关地址、用飞书登录，只读查看网络内公司的组织架构和统一共享上下文。",
     "detail": "docs/DETAIL.md"
   }
 }

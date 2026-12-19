@@ -116,7 +116,7 @@ test('viewer requires an explicit network when the hub has several and rejects p
 
 test('viewer renders organization graph and shared context UI labels and has no bundled server', () => {
   const source = fs.readFileSync(new URL('./client.js', import.meta.url), 'utf8')
-  for (const phrase of ['Context 中枢', '组织架构', '统一上下文', '飞书登录并查看', '只读视图', '不做组织内细粒度权限隔离', '电子工牌', '飞书机器人']) assert.equal(source.includes(phrase), true, phrase)
+  for (const phrase of ['Context Hub', '组织架构', '统一上下文', '飞书登录并查看', '只读视图', '不做组织内细粒度权限隔离', '电子工牌', '飞书机器人']) assert.equal(source.includes(phrase), true, phrase)
   const manifest = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
   assert.equal(manifest.name, '@foldingspaceintelligence/dsh-context-hub')
   assert.equal(fs.existsSync(new URL('./server.mjs', import.meta.url)), false)

@@ -1,6 +1,6 @@
 {
   "name": "@foldingspaceintelligence/dsh-context-hub",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "license": "MIT",
   "description": "DeepSeek Harness panel for Agent Context Hub: enter a gateway, sign in with Feishu, and read the network organization graph and unified shared context.",
