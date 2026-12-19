@@ -4,6 +4,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
     const NS = 'context-hub'
+    const clientVersion = '0.3.0'
 
     const zh = {
       'panel': 'Context 中枢',
@@ -111,6 +112,25 @@ window.__ModuleLoader__.load({
       'app.refreshingReview': '正在读取飞书审核状态…',
       'app.reviewRefreshed': '已读取飞书应用的最新审核状态。',
       'app.submitUnavailable': '当前没有可用的 lark-cli，无法提交发布审核。',
+      'update.check': '检查更新', 'update.checkAgain': '再次检查', 'update.checking': '正在检查…',
+      'update.available': '发现新版本 v{version}', 'update.latest': '已是最新',
+      'update.updateTo': '更新到 v{version}', 'update.updating': '正在更新…',
+      'update.updatingHint': '正在从 GitHub 安装新版。更新期间「Context 中枢」会从侧栏和插件列表短暂消失（可能 1–3 分钟），请等待，不要到「发现」重复点安装。',
+      'update.installed': 'v{version} 已安装，正在刷新…', 'update.restartRequired': 'v{version} 已安装，重启 DSH 后生效。',
+      'update.lastUpdated': '上次更新 v{from} → v{to} 已完成。',
+      'update.lastFailed': '上次更新到 v{to} 未完成：{message}',
+      'update.lastIncomplete': '上次更新到 v{to} 没有完成，可重新检查更新；更新期间请勿到「发现」重复安装。',
+      'update.failed': '检查更新失败', 'update.failedShort': '操作失败：{message}',
+      'update.networkRetry': '连接中断，正在核对新版是否已安装…',
+      'update.verifyFailed': '未能确认新版已生效。请完全退出并重新打开 DSH，再到「插件」页确认 @foldingspaceintelligence/dsh-context-hub 的版本。',
+      'update.timeout': '等待新版生效超时。请完全退出并重新打开 DSH，并在「插件」页确认只剩新版 Context 中枢插件。',
+      'version.mismatch': '前后端版本未对齐：页面 v{client}，宿主 v{host}。请完全退出并重新打开 DSH。',
+      'update.reason.registry': '当前为 npm 安装，请到 DSH 的插件页检查版本并更新。',
+      'update.reason.not-git': '当前不是固定提交的 Git 安装，无法使用站内一键更新；请按文档从插件索引重新安装。',
+      'update.reason.not-installed': 'DSH 没有把本插件列为当前 profile 的安装，无法自动更新。',
+      'update.reason.manager-unavailable': 'DSH 插件管理器不可用，无法自动更新。',
+      'update.reason.unsupported-source': '更新索引中的版本不是可用的 Git 来源。',
+      'update.reason.unknown': '当前安装方式无法使用站内一键更新。',
     }
 
     const en = {
@@ -219,10 +239,29 @@ window.__ModuleLoader__.load({
       'app.refreshingReview': 'Reading Feishu review status…',
       'app.reviewRefreshed': 'Read the latest review status from Feishu.',
       'app.submitUnavailable': 'lark-cli is not available, so the review cannot be submitted.',
+      'update.check': 'Check for updates', 'update.checkAgain': 'Check again', 'update.checking': 'Checking…',
+      'update.available': 'Version v{version} is available', 'update.latest': 'Up to date',
+      'update.updateTo': 'Update to v{version}', 'update.updating': 'Updating…',
+      'update.updatingHint': 'Installing the new release from GitHub. The Context Hub panel briefly disappears from the sidebar and plugin list (1–3 minutes). Please wait and do not install again from Discover.',
+      'update.installed': 'v{version} installed. Refreshing…', 'update.restartRequired': 'v{version} installed. Restart DSH to apply it.',
+      'update.lastUpdated': 'Last update v{from} → v{to} completed.',
+      'update.lastFailed': 'Last update to v{to} did not finish: {message}',
+      'update.lastIncomplete': 'Last update to v{to} did not finish. Check for updates again, and do not reinstall from Discover while an update is running.',
+      'update.failed': 'Update check failed', 'update.failedShort': 'Action failed: {message}',
+      'update.networkRetry': 'The connection dropped. Checking whether the new version is installed…',
+      'update.verifyFailed': 'Could not confirm the new version. Quit and reopen DSH completely, then confirm the @foldingspaceintelligence/dsh-context-hub version in Plugins.',
+      'update.timeout': 'Timed out waiting for the new version. Quit and reopen DSH completely, then confirm in Plugins that only the new Context Hub plugin remains.',
+      'version.mismatch': 'Frontend and Host versions differ: page v{client}, Host v{host}. Quit and reopen DSH completely.',
+      'update.reason.registry': 'This is an npm installation. Check and update it from the DSH Plugins page.',
+      'update.reason.not-git': 'This is not a commit-pinned Git install, so the in-plugin updater cannot replace it. Reinstall from the plugin index as documented.',
+      'update.reason.not-installed': 'DSH does not list this plugin as installed in the current profile.',
+      'update.reason.manager-unavailable': 'The DSH plugin manager is unavailable.',
+      'update.reason.unsupported-source': 'The listed version is not a usable Git source.',
+      'update.reason.unknown': 'This installation cannot use the in-plugin updater.',
     }
 
     const CSS = `
-.ch-page{min-height:100%;padding:26px 28px 44px;box-sizing:border-box;color:var(--dsw-alias-label-primary);font-size:14px;line-height:1.55}
+.ch-page{height:100%;overflow-y:auto;overflow-x:hidden;padding:26px 28px 44px;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:14px;line-height:1.55;overscroll-behavior:contain}
 .ch-inner{max-width:1080px;margin:0 auto}
 .ch-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-bottom:18px}
 .ch-head h1{margin:0 0 4px;font-size:26px;line-height:1.25;letter-spacing:-.02em}
@@ -286,6 +325,17 @@ window.__ModuleLoader__.load({
 .ch-app-qr img{display:block;width:190px;height:190px;padding:7px;box-sizing:border-box;border-radius:12px;background:#fff;border:1px solid var(--dsw-alias-border-l1)}
 .ch-app-meta{display:grid;gap:4px;margin:7px 0}
 .ch-app-meta b{font-size:12px;color:var(--dsw-alias-label-secondary);font-weight:600}
+.ch-head-tools{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.ch-version{display:inline-block;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;font-size:13px;line-height:1.5;vertical-align:middle;padding:1px 7px;font-variant-numeric:tabular-nums}
+.ch-version-button{display:inline-flex;align-items:center;gap:5px;cursor:pointer;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-family:inherit}
+.ch-version-button:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,var(--dsw-alias-bg-layer-1))}
+.ch-version-button:disabled{cursor:default;opacity:.8}
+.ch-version-button.available{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);font-weight:600}
+.ch-version-icon{font-size:14px;line-height:1}
+.ch-update{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.ch-update-status{max-width:360px;font-size:12px;line-height:1.45;text-align:left;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
+.ch-update-status.error{color:var(--dsw-alias-state-error-primary)}
+.ch-update-status.warn{color:var(--dsw-alias-state-warn-primary)}
 @media (max-width:760px){.ch-page{padding:18px 14px 34px}.ch-cols{grid-template-columns:minmax(0,1fr)}}
 `
 
@@ -505,6 +555,161 @@ window.__ModuleLoader__.load({
         pendingBlock, startBlock, failedBlock, readyBlock)
     }
 
+    function UpdateControl({ t, lastUpdate }) {
+      const [phase, setPhase] = React.useState('idle')
+      const [info, setInfo] = React.useState(null)
+      const [message, setMessage] = React.useState('')
+      const alive = React.useRef(true)
+      const timers = React.useRef([])
+      React.useEffect(() => {
+        alive.current = true
+        return () => {
+          alive.current = false
+          for (const timer of timers.current) clearTimeout(timer)
+          timers.current = []
+        }
+      }, [])
+      const wait = ms => new Promise(resolve => { timers.current.push(setTimeout(resolve, ms)) })
+      const fetchTimed = (url, options = {}, timeoutMs = 20000) => {
+        const signal = typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(timeoutMs) : undefined
+        return fetch(url, signal ? { ...options, signal } : options)
+      }
+      const reasonText = payload => {
+        const key = `update.reason.${payload?.reasonCode || 'unknown'}`
+        const translated = t(key)
+        return translated === key ? t('update.reason.unknown') : translated
+      }
+      const check = async () => {
+        setPhase('checking')
+        setMessage('')
+        try {
+          const response = await fetchTimed('context-hub/update-check', { headers: { accept: 'application/json' }, cache: 'no-store' }, 30000)
+          const payload = await response.json().catch(() => null)
+          if (!alive.current) return
+          if (!response.ok || !payload || payload.ok !== true) throw new Error(payload?.error || `HTTP ${response.status}`)
+          setInfo(payload)
+          if (!payload.hasUpdate) setPhase('latest')
+          else if (!payload.canUpdate) setPhase('blocked')
+          else setPhase('available')
+        } catch (error) {
+          if (!alive.current) return
+          setPhase('error')
+          setMessage(String(error?.message || error))
+        }
+      }
+      const isInstalled = async target => {
+        try {
+          const response = await fetchTimed('context-hub/status', { headers: { accept: 'application/json' }, cache: 'no-store' }, 5000)
+          const payload = await response.json().catch(() => null)
+          return response.ok && payload?.ok === true && payload.pluginVersion === target
+        } catch { return false }
+      }
+      const waitForInstalled = async target => {
+        const deadline = Date.now() + 300000
+        while (alive.current && Date.now() < deadline) {
+          await wait(1500)
+          if (!alive.current) return false
+          if (await isInstalled(target)) return true
+        }
+        return false
+      }
+      const finish = () => {
+        if (!alive.current) return
+        setPhase('installed')
+        timers.current.push(setTimeout(() => { if (alive.current) window.location.reload() }, 900))
+      }
+      const update = async () => {
+        const target = info?.latest
+        if (!target) return
+        setPhase('updating')
+        setMessage('')
+        let response = null
+        let result = null
+        let transportError = null
+        try {
+          response = await fetchTimed('context-hub/update', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ version: target }),
+          }, 300000)
+          result = await response.json().catch(() => null)
+        } catch (error) { transportError = error }
+        if (!alive.current) return
+        if (result && result.ok === false) {
+          if (await isInstalled(target)) { finish(); return }
+          if (!alive.current) return
+          setPhase('error')
+          setMessage(String(result.error || result.message || t('update.failed')))
+          return
+        }
+        if (!response || !response.ok || !result || result.ok !== true) {
+          // Replacing this plugin can drop its own HTTP response. Verify the installed version instead of assuming failure.
+          setMessage(t('update.networkRetry'))
+          const installed = await waitForInstalled(target)
+          if (!alive.current) return
+          if (installed) { finish(); return }
+          setPhase('error')
+          setMessage(transportError ? String(transportError.message || transportError) : (result?.error || `HTTP ${response?.status || '?'}`))
+          return
+        }
+        if (result.upToDate) { setPhase('latest'); return }
+        if (result.restartRequired) { setPhase('restart'); return }
+        const installed = await waitForInstalled(target)
+        if (!alive.current) return
+        if (installed) finish()
+        else { setPhase('error'); setMessage(t('update.verifyFailed')) }
+      }
+      const busy = phase === 'checking' || phase === 'updating' || phase === 'installed'
+      const onClick = () => {
+        if (phase === 'available') void update()
+        else if (!busy) void check()
+      }
+      const ariaLabel = phase === 'available' ? t('update.updateTo').replace('{version}', info?.latest || '') : t('update.check')
+      let buttonText = `v${clientVersion}`
+      let icon = '↻'
+      if (phase === 'available') { buttonText = `v${clientVersion} → v${info?.latest || '?'}`; icon = '↓' }
+      else if (phase === 'checking') icon = '…'
+      else if (phase === 'updating' || phase === 'installed') icon = '…'
+      else if (phase === 'latest') icon = '✓'
+      else if (phase === 'blocked' || phase === 'restart' || phase === 'error') icon = '↻'
+      let status = ''
+      let tone = ''
+      if (phase === 'available') status = ''
+      else if (phase === 'latest') status = t('update.latest')
+      else if (phase === 'blocked') { status = reasonText(info || {}); tone = 'warn' }
+      else if (phase === 'checking') { status = t('update.checking'); tone = 'info' }
+      else if (phase === 'updating') { status = message || t('update.updatingHint'); tone = 'info' }
+      else if (phase === 'installed') status = t('update.installed').replace('{version}', info?.latest || '')
+      else if (phase === 'restart') { status = t('update.restartRequired').replace('{version}', info?.latest || ''); tone = 'info' }
+      else if (phase === 'error') { status = t('update.failedShort').replace('{message}', message || t('update.failed')); tone = 'error' }
+      // The HMR reload replaces this component, so a finished update must be
+      // recognized from the Host's persisted status rather than local state.
+      if (phase === 'idle' && lastUpdate) {
+        if (lastUpdate.phase === 'updated' && lastUpdate.to === clientVersion) {
+          status = t('update.lastUpdated').replace('{from}', lastUpdate.from || '?').replace('{to}', lastUpdate.to)
+          tone = 'info'
+        } else if (lastUpdate.phase === 'failed' && lastUpdate.from === clientVersion) {
+          status = t('update.lastFailed').replace('{to}', lastUpdate.to || '?').replace('{message}', lastUpdate.message || t('update.failed'))
+          tone = 'warn'
+        } else if ((lastUpdate.phase === 'updating' || lastUpdate.phase === 'restart-required') && lastUpdate.from === clientVersion) {
+          status = t('update.lastIncomplete').replace('{to}', lastUpdate.to || '?')
+          tone = 'warn'
+        }
+      }
+      if (phase === 'blocked' && info?.detail) status += ` (${info.detail})`
+      return h('div', { className: 'ch-update' },
+        h('button', {
+          type: 'button',
+          className: 'ch-version ch-version-button' + (phase === 'available' ? ' available' : ''),
+          disabled: busy,
+          onClick,
+          title: ariaLabel,
+          'aria-label': ariaLabel,
+          'data-context-hub-update': phase,
+        }, h('span', null, buttonText), h('span', { className: 'ch-version-icon', 'aria-hidden': 'true' }, icon)),
+        status && h('span', { className: `ch-update-status ${tone}`, role: tone === 'error' ? 'alert' : 'status' }, status))
+    }
+
     function ContextHubPage(props) {
       const t = props.t
       const [info, setInfo] = React.useState(null)
@@ -618,8 +823,10 @@ window.__ModuleLoader__.load({
 
       const header = h('header', { className: 'ch-head' },
         h('span', { className: 'ch-badge', 'aria-hidden': true }, h(NetworkIcon, { size: 18 })),
-        h('div', null, h('h1', null, t('title')), h('p', null, t('subtitle'))),
-        joined && h('span', { className: 'ch-badge good', style: { marginLeft: 'auto' } }, t('readonly')))
+        h('div', { className: 'ch-title' }, h('h1', null, t('title')), h('p', null, t('subtitle'))),
+        h('div', { className: 'ch-head-tools' },
+          joined && h('span', { className: 'ch-badge good' }, t('readonly')),
+          h(UpdateControl, { t, lastUpdate: info?.update })))
 
       const pendingCard = pending && h('section', { className: 'ch-card' },
         h('div', { className: 'ch-section-title' }, h('b', null, t('pendingTitle')), h('span', { className: 'ch-chip' }, pending.provider === 'feishu-dev' ? t('providerDev') : t('providerFeishu'))),
@@ -690,6 +897,7 @@ window.__ModuleLoader__.load({
         header,
         error && h('div', { className: 'ch-error', role: 'alert' }, error),
         notice && h('div', { className: 'ch-notice', role: 'status' }, notice),
+        info?.pluginVersion && info.pluginVersion !== clientVersion && h('div', { className: 'ch-warn', role: 'note' }, t('version.mismatch').replace('{client}', clientVersion).replace('{host}', info.pluginVersion)),
         h(FeishuAppPanel, { t }),
         body))
     }

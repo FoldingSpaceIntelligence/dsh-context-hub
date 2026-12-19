@@ -33,6 +33,15 @@ The panel also reads the real app-version list from Feishu with the new app's bo
 
 The same refresh reads the app's public **OAuth redirect URLs** and displays them, with an **Open security settings** link. If none is registered, the panel warns that the gateway's `/auth/feishu/callback` must be added before the browser login can work. It never reads or echoes the App Secret.
 
+## Updates
+
+The panel uses the same manual updater model as Agent Company. It never polls or updates in the background. Click the version button in the panel header to read this repository's format-1 `index.json`; when a newer version is listed, click **Update to vX.Y.Z** and DSH's own `pluginManager.updateBundle()` replaces the installed Git commit with rollback/compatibility checks in one place.
+
+- Only a commit-pinned Git install can use the in-panel updater. A local `link:`/npm/tarball install is shown as unsupported with the reason; reinstall from the custom plugin index (`https://github.com/FoldingSpaceIntelligence/dsh-context-hub`) to enable one-click updates.
+- Default index URL: `https://api.github.com/repos/FoldingSpaceIntelligence/dsh-context-hub/contents/index.json?ref=main`, avoiding jsDelivr branch-cache lag.
+- Overflow config: `updateIndexUrl`, `updateTimeoutMs` (1000–60000), `updateStatusFile`.
+- Update status is stored in `~/.dsh/agent-context-hub/update-status.json` (0600, versions/stages/timestamps/redacted errors only). Updates replace plugin code only; they do not delete the local viewer session or Feishu app metadata.
+
 ## Development / test
 
 ```sh

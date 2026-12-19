@@ -11,3 +11,5 @@
 - 「提交发布审核」通过官方发布 API 尝试提交版本 1.0.0；飞书文档说明该 API 仅支持开发者后台创建的应用，一键助手渠道应用可能返回 210001。此时面板会如实显示原因并提供「打开发布/审核页面」入口，不会伪报审核已提交。
 - 面板会用新应用的 bot 身份读取 `application/v6/applications/:app_id/app_versions`，显示飞书真实的审核状态（已通过 / 审核中 / 已驳回 / 未提交）、版本号和 version ID，并可点「刷新审核状态」重新读取。官方一键创建实测会直接生成已通过并发布的 1.0.0 版本，此时界面显示为已通过，不会误报为待审核。
 - 同一刷新还会读取并显示飞书应用已登记的 OAuth 重定向 URL，并提供「打开安全设置」链接；若为空会提示先登记 `<网关>/auth/feishu/callback`。实测给已建应用补登记回调后，面板可读回该 URL；缺少 `application:application:patch` 的应用会被飞书拒绝自动修改，面板不尝试绕过权限。
+- 面板右上角显示版本按钮，更新逻辑与智能公司插件一致：手动点击「检查更新」读取 GitHub 上的 format-1 `index.json`，有新版本且当前是固定提交的 Git 安装时，调用 DSH `pluginManager.updateBundle()` 更新，兼容检查与失败回滚由 DSH 负责。不后台轮询、不自动更新；本地 `link:`/npm/tarball 安装会显示不支持原因。更新状态仅写入 `~/.dsh/agent-context-hub/update-status.json`（0600），不删除查看器登录状态或飞书应用元数据。
+- 面板根容器为 `height:100%; overflow-y:auto` 的独立滚动区，在 DSH 桌面窗口中可一直滚动到底部内容。

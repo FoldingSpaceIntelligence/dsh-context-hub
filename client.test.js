@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 
 test('panel renders the signed-in read-only network organization graph and unified context', async () => {
+  const manifest = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+  assert.equal(fs.readFileSync(new URL('./client.js', import.meta.url), 'utf8').includes(`const clientVersion = '${manifest.version}'`), true, 'client version must match the published package version')
   let module, zh, t
   const slots = {}
   const info = {

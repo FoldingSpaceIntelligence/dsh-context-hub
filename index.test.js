@@ -35,7 +35,7 @@ test('DSH routes are owner-only and status works without exposing credentials', 
     webServer: { register(route) { routes.set(route.path, route); return () => {} } },
     logger: { info() {} },
   }
-  apply(ctx, { contextHubSessionFile: path.join(root, 'viewer.json'), contextHubFeishuAppFile: path.join(root, 'feishu-app.json'), larkCliPath: path.join(root, 'missing-lark-cli') })
+  apply(ctx, { contextHubSessionFile: path.join(root, 'viewer.json'), contextHubFeishuAppFile: path.join(root, 'feishu-app.json'), updateStatusFile: path.join(root, 'update-status.json'), larkCliPath: path.join(root, 'missing-lark-cli') })
   assert.equal(routes.has('/context-hub/status'), true)
   assert.equal(routes.has('/context-hub/action'), true)
   assert.equal(routes.has('/context-hub/feishu-app'), true)
