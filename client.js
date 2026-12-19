@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
     const NS = 'context-hub'
-    const clientVersion = '0.3.1'
+    const clientVersion = '0.3.2'
 
     const zh = {
       'panel': 'Context Hub',
@@ -91,6 +91,7 @@ window.__ModuleLoader__.load({
       'app.failed': '创建流程失败',
       'app.retry': '重试',
       'app.ready': '应用已创建',
+      'app.boundHint': '已绑定；点击展开查看 App ID、审核状态与安全设置。',
       'app.appId': 'App ID',
       'app.appName': '应用名称',
       'app.profile': 'lark-cli profile',
@@ -218,6 +219,7 @@ window.__ModuleLoader__.load({
       'app.failed': 'App creation failed',
       'app.retry': 'Retry',
       'app.ready': 'App created',
+      'app.boundHint': 'Bound. Expand for the App ID, review status and security settings.',
       'app.appId': 'App ID',
       'app.appName': 'App name',
       'app.profile': 'lark-cli profile',
@@ -319,6 +321,12 @@ window.__ModuleLoader__.load({
 .ch-endpoint{overflow-wrap:anywhere;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .ch-app-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ch-app-head h2{margin:0;font-size:18px}
+.ch-app-folded>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.ch-app-folded>summary::-webkit-details-marker{display:none}
+.ch-app-folded>summary::before{content:'▸';display:inline-block;font-size:14px;color:var(--dsw-alias-label-secondary);transition:transform .15s}
+.ch-app-folded[open]>summary::before{transform:rotate(90deg)}
+.ch-app-summary-title{font-size:18px;font-weight:650}
+.ch-app-expanded{margin-top:10px}
 .ch-app-body{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:10px}
 .ch-app-main{flex:1;min-width:230px}
 .ch-app-qr{flex:0 0 auto}
@@ -542,13 +550,26 @@ window.__ModuleLoader__.load({
           h('div', { className: 'ch-actions', style: { marginTop: '8px' } },
             app.available && ['none', 'error', 'not_submitted', 'rejected'].includes(publish.status) && h('button', { type: 'button', className: 'ch-btn primary', disabled: !!busy, onClick: () => act('submit-review') }, busy === 'submit-review' ? t('app.submitting') : t('app.submitReview')))))
 
+      const intro = h('p', { className: 'ch-sub', style: { margin: '6px 0 0' } }, t('app.intro'))
+      if (ready && !error) return h('details', { className: 'ch-card ch-app-folded' },
+        h('summary', null,
+          h('span', { className: 'ch-app-summary-title' }, t('app.title')),
+          app.appName && h('span', { className: 'ch-chip' }, app.appName),
+          h('span', { className: 'ch-badge good' }, t('app.ready')),
+          h('span', { className: 'ch-sub' }, t('app.boundHint'))),
+        h('div', { className: 'ch-app-expanded' },
+          intro,
+          !app.available && h('div', { className: 'ch-warn', role: 'note', style: { marginTop: '10px' } }, t('app.cliMissing')),
+          notice && h('div', { className: 'ch-notice', role: 'status', style: { marginTop: '10px' } }, notice),
+          readyBlock))
+
       return h('section', { className: 'ch-card' },
         h('div', { className: 'ch-app-head' },
           h('h2', null, t('app.title')),
           app.appName && h('span', { className: 'ch-chip' }, app.appName),
           pending && h('span', { className: 'ch-badge' }, t('app.pending')),
           ready && h('span', { className: 'ch-badge good' }, t('app.ready'))),
-        h('p', { className: 'ch-sub', style: { margin: '6px 0 0' } }, t('app.intro')),
+        intro,
         !app.available && h('div', { className: 'ch-warn', role: 'note', style: { marginTop: '10px' } }, t('app.cliMissing')),
         error && h('div', { className: 'ch-error', role: 'alert', style: { marginTop: '10px' } }, error),
         notice && h('div', { className: 'ch-notice', role: 'status', style: { marginTop: '10px' } }, notice),

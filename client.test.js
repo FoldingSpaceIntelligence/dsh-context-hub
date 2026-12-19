@@ -71,13 +71,17 @@ test('panel renders the signed-in read-only network organization graph and unifi
   findApp(tree)
   assert.ok(appNode, 'the dedicated Feishu app wizard is part of every panel state')
   stateValues = [{
-    available: true, phase: 'ready', profileName: 'context-hub', brand: 'feishu', appId: 'cli_demoapp123', createdAt: '2026-12-19T12:00:00.000Z',
+    available: true, phase: 'ready', profileName: 'context-hub', brand: 'feishu', appId: 'cli_demoapp123', appName: 'Agent Context Hub', createdAt: '2026-12-19T12:00:00.000Z',
     verificationUrl: null, qrDataUrl: null, error: '', secretStored: true, appSecret: 'DO_NOT_LEAK',
     reviewUrl: 'https://open.feishu.cn/app/cli_demoapp123/version', consoleUrl: 'https://open.feishu.cn/app/cli_demoapp123', securityUrl: 'https://open.feishu.cn/app/cli_demoapp123/safe', redirectUrls: ['https://context.example/auth/feishu/callback'],
     publish: { status: 'manual_required', message: '这个应用由飞书一键助手创建，飞书 API 不允许代提交发布审核。请打开发布页面完成。' },
   }, '', '', '', false]
   stateIndex = 0
   const appTree = appNode.tag(appNode.props)
+  assert.equal(appTree.tag, 'details', 'a bound Feishu app is shown in a native collapsible summary')
+  assert.equal(appTree.props.open, undefined, 'a bound Feishu app starts collapsed')
+  assert.ok(String(appTree.props.className).includes('ch-app-folded'))
+  assert.equal(appTree.children[0].tag, 'summary')
   const appParts = []
   const appButtons = []
   const textIn = node => Array.isArray(node) ? node.map(textIn).join(' ') : typeof node === 'string' ? node : node?.children ? textIn(node.children) : ''
@@ -90,6 +94,8 @@ test('panel renders the signed-in read-only network organization graph and unifi
   }
   walkApp(appTree)
   const appText = appParts.join(' ')
+  const summaryText = textIn(appTree.children[0])
+  for (const expected of ['专用飞书应用', 'Agent Context Hub', '应用已创建', '点击展开']) assert.equal(summaryText.includes(expected), true, expected)
   for (const expected of ['专用飞书应用', 'cli_demoapp123', 'lark-cli profile', 'context-hub', '打开发布/审核页面', '打开安全设置', '已登记的回调 URL', 'https://context.example/auth/feishu/callback', 'App Secret', '飞书一键助手创建']) assert.equal(appText.includes(expected), true, expected)
   assert.equal(appText.includes('DO_NOT_LEAK'), false)
   assert.equal(appButtons.includes('提交发布审核'), false, 'manual-only apps do not show a misleading API submit button')
