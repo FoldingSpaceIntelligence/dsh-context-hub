@@ -47,6 +47,18 @@
       },
       "versions": [
         {
+          "version": "0.3.2",
+          "publishTimestamp": 1797697419,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/FoldingSpaceIntelligence/dsh-context-hub",
+            "commit": "85249fed79e6797b8774998ba2b365c65eda29b8"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        },
+        {
           "version": "0.3.1",
           "publishTimestamp": 1797694617,
           "source": {
