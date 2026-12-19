@@ -79,6 +79,31 @@ window.__ModuleLoader__.load({
       'notice.joined': '飞书登录成功，正在读取组织架构与统一上下文…',
       'notice.loggedOut': '已清除本机保存的中枢登录令牌。',
       'error.expired': '飞书登录已过期，请重新发起。',
+      'app.title': '专用飞书应用',
+      'app.intro': '用于 Context 中枢的飞书登录。通过官方 lark-cli 一键创建，App ID 自动读取；App Secret 保存在本机 lark-cli 凭据存储，不显示、不写入本插件配置。',
+      'app.loading': '正在读取本机飞书应用配置…',
+      'app.cliMissing': '未找到 lark-cli。请先启用 DSH 的飞书插件，或在插件配置里提供 larkCliPath。',
+      'app.create': '创建专用飞书应用',
+      'app.creating': '正在准备飞书创建链接…',
+      'app.scanHint': '请在飞书中打开下面的链接或扫码并完成应用创建；完成后这里会自动显示 App ID。',
+      'app.pending': '等待你在飞书完成应用创建…',
+      'app.failed': '创建流程失败',
+      'app.retry': '重试',
+      'app.ready': '应用已创建',
+      'app.appId': 'App ID',
+      'app.profile': 'lark-cli profile',
+      'app.brand': '品牌',
+      'app.secretStored': 'App Secret 已保存在本机 lark-cli 凭据存储中，页面不显示。',
+      'app.copy': '复制 App ID',
+      'app.copied': '已复制',
+      'app.copyFailed': '复制失败，请手动选择 App ID。',
+      'app.submitReview': '提交发布审核',
+      'app.submitting': '正在提交飞书发布审核…',
+      'app.openReview': '打开发布/审核页面',
+      'app.publishNone': '尚未提交发布审核。',
+      'app.publishSubmitted': '已提交审核 · 版本 {version}',
+      'app.reviewSubmitted': '已成功向飞书提交发布审核。',
+      'app.submitUnavailable': '当前没有可用的 lark-cli，无法提交发布审核。',
     }
 
     const en = {
@@ -155,6 +180,31 @@ window.__ModuleLoader__.load({
       'notice.joined': 'Feishu sign-in succeeded; loading the organization graph and shared context…',
       'notice.loggedOut': 'Removed the locally saved hub token.',
       'error.expired': 'Feishu sign-in expired. Start again.',
+      'app.title': 'Dedicated Feishu app',
+      'app.intro': 'Used for Context Hub Feishu sign-in. It is created with the official lark-cli one-click flow; the App ID is read automatically. App Secret stays in lark-cli’s local credential store and is never displayed or saved in this plugin’s settings.',
+      'app.loading': 'Reading the local Feishu app configuration…',
+      'app.cliMissing': 'lark-cli was not found. Enable DSH’s Feishu plugin first, or provide larkCliPath in the plugin configuration.',
+      'app.create': 'Create dedicated Feishu app',
+      'app.creating': 'Preparing your Feishu app creation link…',
+      'app.scanHint': 'Open the link or scan the code in Feishu to create the app. Its App ID will appear here automatically when finished.',
+      'app.pending': 'Waiting for you to finish app creation in Feishu…',
+      'app.failed': 'App creation failed',
+      'app.retry': 'Retry',
+      'app.ready': 'App created',
+      'app.appId': 'App ID',
+      'app.profile': 'lark-cli profile',
+      'app.brand': 'Brand',
+      'app.secretStored': 'App Secret is stored in lark-cli’s local credential store and is not shown on this page.',
+      'app.copy': 'Copy App ID',
+      'app.copied': 'Copied',
+      'app.copyFailed': 'Copy failed. Select and copy the App ID manually.',
+      'app.submitReview': 'Submit for release review',
+      'app.submitting': 'Submitting Feishu release review…',
+      'app.openReview': 'Open release / review page',
+      'app.publishNone': 'No release review has been submitted yet.',
+      'app.publishSubmitted': 'Submitted for review · version {version}',
+      'app.reviewSubmitted': 'Successfully submitted the release review to Feishu.',
+      'app.submitUnavailable': 'lark-cli is not available, so the review cannot be submitted.',
     }
 
     const CSS = `
@@ -214,6 +264,14 @@ window.__ModuleLoader__.load({
 .ch-code{font-size:22px;font-weight:700;letter-spacing:.16em;padding:4px 9px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);white-space:nowrap}
 .ch-code-inline{font-size:12px;padding:2px 6px;border-radius:6px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);overflow-wrap:anywhere}
 .ch-endpoint{overflow-wrap:anywhere;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.ch-app-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ch-app-head h2{margin:0;font-size:18px}
+.ch-app-body{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:10px}
+.ch-app-main{flex:1;min-width:230px}
+.ch-app-qr{flex:0 0 auto}
+.ch-app-qr img{display:block;width:190px;height:190px;padding:7px;box-sizing:border-box;border-radius:12px;background:#fff;border:1px solid var(--dsw-alias-border-l1)}
+.ch-app-meta{display:grid;gap:4px;margin:7px 0}
+.ch-app-meta b{font-size:12px;color:var(--dsw-alias-label-secondary);font-weight:600}
 @media (max-width:760px){.ch-page{padding:18px 14px 34px}.ch-cols{grid-template-columns:minmax(0,1fr)}}
 `
 
@@ -323,6 +381,106 @@ window.__ModuleLoader__.load({
               h('section', { className: 'ch-block' }, h('h4', null, t('devices')), devicesBlock)))))
     }
 
+    function FeishuAppPanel({ t }) {
+      const [app, setApp] = React.useState(null)
+      const [busy, setBusy] = React.useState('')
+      const [error, setError] = React.useState('')
+      const [notice, setNotice] = React.useState('')
+      const [copied, setCopied] = React.useState(false)
+
+      async function getApp() {
+        const response = await fetch('context-hub/feishu-app', { headers: { accept: 'application/json' } })
+        const data = await response.json().catch(() => null)
+        if (!response.ok || !data?.ok) throw new Error(data?.error || `HTTP ${response.status}`)
+        return data
+      }
+      async function act(action, extra = {}) {
+        setBusy(action); setError(''); setNotice('')
+        try {
+          const response = await fetch('context-hub/feishu-app/action', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ action, ...extra }) })
+          const data = await response.json().catch(() => null)
+          if (!response.ok || !data?.ok) throw new Error(data?.error || `HTTP ${response.status}`)
+          setApp(data)
+          if (action === 'submit-review' && data.publish?.status === 'submitted') setNotice(t('app.reviewSubmitted'))
+        } catch (e) { setError(String(e?.message || e)) } finally { setBusy('') }
+      }
+      async function load() {
+        try { setApp(await getApp()) } catch (e) { setError(String(e?.message || e)) }
+      }
+      React.useEffect(() => { void load() }, [])
+      const phase = app?.phase || ''
+      React.useEffect(() => {
+        if (phase !== 'pending') return
+        let stopped = false
+        const timer = setInterval(async () => {
+          try {
+            const fresh = await getApp()
+            if (!stopped) setApp(fresh)
+          } catch { /* transient poll error: keep waiting and try again */ }
+        }, 1500)
+        return () => { stopped = true; clearInterval(timer) }
+      }, [phase])
+
+      const copyId = async () => {
+        try { await navigator.clipboard.writeText(app.appId); setCopied(true); setError('') }
+        catch { setError(t('app.copyFailed')) }
+      }
+
+      if (!app) return h('section', { className: 'ch-card' },
+        h('div', { className: 'ch-app-head' }, h('h2', null, t('app.title'))),
+        h('div', { className: 'ch-sub', role: 'status' }, error || t('app.loading')))
+
+      const publish = app.publish || { status: 'none' }
+      const pending = app.phase === 'pending'
+      const ready = app.phase === 'ready' || Boolean(app.appId)
+      const pendingBlock = pending && h('div', { className: 'ch-app-body' },
+        h('div', { className: 'ch-app-main' },
+          h('p', { className: 'ch-sub' }, t('app.scanHint')),
+          h('div', { className: 'ch-actions' },
+            app.verificationUrl && h('a', { className: 'ch-btn primary', href: app.verificationUrl, target: '_blank', rel: 'noopener noreferrer' }, t('app.create')),
+            h('span', { className: 'ch-sub', role: 'status' }, t('app.pending')))),
+        app.qrDataUrl && h('div', { className: 'ch-app-qr' }, h('img', { src: app.qrDataUrl, alt: 'Feishu app creation QR', width: 190, height: 190 })))
+
+      const startBlock = !pending && !ready && h('div', { className: 'ch-actions', style: { marginTop: '12px' } },
+        h('button', { type: 'button', className: 'ch-btn primary', disabled: !!busy || !app.available, onClick: () => act('start') }, busy === 'start' ? t('app.creating') : app.phase === 'failed' ? t('app.retry') : t('app.create')))
+
+      const failedBlock = app.phase === 'failed' && h('div', { className: 'ch-error', role: 'alert', style: { marginTop: '10px' } }, app.error || t('app.failed'))
+
+      const publishStatus = publish.status === 'submitted'
+        ? h('div', { className: 'ch-notice', role: 'status' }, t('app.publishSubmitted').replace('{version}', publish.version || '—'), publish.versionId ? ` · ${publish.versionId}` : '')
+        : publish.status === 'manual_required' || publish.status === 'error'
+          ? h('div', { className: 'ch-warn', role: 'note' }, publish.message)
+          : h('div', { className: 'ch-sub' }, t('app.publishNone'))
+
+      const readyBlock = ready && h(React.Fragment, null,
+        h('div', { className: 'ch-app-body' },
+          h('div', { className: 'ch-app-main' },
+            h('div', { className: 'ch-app-meta' },
+              h('b', null, t('app.appId')), h('div', null, h('code', { className: 'ch-code-inline', style: { fontSize: '16px' } }, app.appId || '—')),
+              h('b', { style: { marginTop: '6px' } }, t('app.profile')), h('div', null, h('code', { className: 'ch-code-inline' }, app.profileName || 'context-hub')),
+              h('b', { style: { marginTop: '6px' } }, t('app.brand')), h('div', null, app.brand || 'feishu')),
+            h('div', { className: 'ch-actions', style: { marginTop: '7px' } },
+              h('button', { type: 'button', className: 'ch-btn ghost', onClick: copyId }, copied ? t('app.copied') : t('app.copy')),
+              app.reviewUrl && h('a', { className: 'ch-btn', href: app.reviewUrl, target: '_blank', rel: 'noopener noreferrer' }, t('app.openReview'))),
+            h('div', { className: 'ch-sub', style: { marginTop: '8px' } }, t('app.secretStored')))),
+        h('div', { style: { marginTop: '12px' } },
+          publishStatus,
+          !app.available && h('div', { className: 'ch-warn', role: 'note', style: { marginTop: '8px' } }, t('app.submitUnavailable')),
+          h('div', { className: 'ch-actions', style: { marginTop: '8px' } },
+            app.available && ['none', 'error'].includes(publish.status) && h('button', { type: 'button', className: 'ch-btn primary', disabled: !!busy, onClick: () => act('submit-review') }, busy === 'submit-review' ? t('app.submitting') : t('app.submitReview')))))
+
+      return h('section', { className: 'ch-card' },
+        h('div', { className: 'ch-app-head' },
+          h('h2', null, t('app.title')),
+          pending && h('span', { className: 'ch-badge' }, t('app.pending')),
+          ready && h('span', { className: 'ch-badge good' }, t('app.ready'))),
+        h('p', { className: 'ch-sub', style: { margin: '6px 0 0' } }, t('app.intro')),
+        !app.available && h('div', { className: 'ch-warn', role: 'note', style: { marginTop: '10px' } }, t('app.cliMissing')),
+        error && h('div', { className: 'ch-error', role: 'alert', style: { marginTop: '10px' } }, error),
+        notice && h('div', { className: 'ch-notice', role: 'status', style: { marginTop: '10px' } }, notice),
+        pendingBlock, startBlock, failedBlock, readyBlock)
+    }
+
     function ContextHubPage(props) {
       const t = props.t
       const [info, setInfo] = React.useState(null)
@@ -426,13 +584,9 @@ window.__ModuleLoader__.load({
         return () => { stopped = true; clearTimeout(timer) }
       }, [pendingId])
 
-      if (!info) return h('div', { className: 'ch-page' }, h('style', null, CSS), h('div', { className: 'ch-inner' },
-        error && h('div', { className: 'ch-error', role: 'alert' }, error),
-        h('div', { className: 'ch-sub', role: 'status' }, t('discovering'))))
-
-      const joined = Boolean(info.joined)
-      const snapshot = info.snapshot
-      const dev = info.provider === 'feishu-dev'
+      const joined = Boolean(info?.joined)
+      const snapshot = info?.snapshot
+      const dev = info?.provider === 'feishu-dev'
       const organizations = snapshot?.organizations || []
       const items = snapshot?.items || []
       const peopleCount = organizations.reduce((sum, org) => sum + (org.people?.length || 0), 0)
@@ -468,7 +622,7 @@ window.__ModuleLoader__.load({
             h('button', { type: 'button', className: 'ch-btn primary', disabled: !!busy || !networkId, onClick: loginNow }, busy === 'begin' ? t('loggingIn') : t('login')))),
         networks.length > 0 && selectedNetwork && h('p', { className: 'ch-sub' }, `${t('itemsCount')}: ${selectedNetwork.counts.sharedItems}`))
 
-      const statusCard = h('section', { className: 'ch-card' },
+      const statusCard = joined && h('section', { className: 'ch-card' },
         h('div', { className: 'ch-actions', style: { justifyContent: 'space-between' } },
           h('div', null, h('strong', null, info.network?.name || '—'), h('div', { className: 'ch-endpoint' }, info.endpoint)),
           h('div', { className: 'ch-actions' },
@@ -501,15 +655,18 @@ window.__ModuleLoader__.load({
         items.length === 0 && h('div', { className: 'ch-card ch-sub' }, t('noItems')),
         itemCards)
 
-      const body = joined
-        ? [dev && h('div', { key: 'dev', className: 'ch-warn', role: 'note' }, t('devWarning')), statusCard,
-          h('div', { key: 'isolation', className: 'ch-warn', role: 'note' }, t('noIsolation')), orgSection, sharedSection]
-        : [pending ? pendingCard : connectCard]
+      const body = !info
+        ? [!error && h('div', { key: 'loading', className: 'ch-sub', role: 'status' }, t('discovering'))]
+        : joined
+          ? [dev && h('div', { key: 'dev', className: 'ch-warn', role: 'note' }, t('devWarning')), statusCard,
+            h('div', { key: 'isolation', className: 'ch-warn', role: 'note' }, t('noIsolation')), orgSection, sharedSection]
+          : [pending ? pendingCard : connectCard]
 
       return h('div', { className: 'ch-page' }, h('style', null, CSS), h('div', { className: 'ch-inner' },
         header,
         error && h('div', { className: 'ch-error', role: 'alert' }, error),
         notice && h('div', { className: 'ch-notice', role: 'status' }, notice),
+        h(FeishuAppPanel, { t }),
         body))
     }
 

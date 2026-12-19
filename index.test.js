@@ -35,9 +35,11 @@ test('DSH routes are owner-only and status works without exposing credentials', 
     webServer: { register(route) { routes.set(route.path, route); return () => {} } },
     logger: { info() {} },
   }
-  apply(ctx, { contextHubSessionFile: path.join(root, 'viewer.json') })
+  apply(ctx, { contextHubSessionFile: path.join(root, 'viewer.json'), contextHubFeishuAppFile: path.join(root, 'feishu-app.json'), larkCliPath: path.join(root, 'missing-lark-cli') })
   assert.equal(routes.has('/context-hub/status'), true)
   assert.equal(routes.has('/context-hub/action'), true)
+  assert.equal(routes.has('/context-hub/feishu-app'), true)
+  assert.equal(routes.has('/context-hub/feishu-app/action'), true)
   const owner = { principal: { kind: 'owner' } }, guest = { principal: { kind: 'guest' } }
   const statusHandler = routes.get('/context-hub/status').handler
   const actionHandler = routes.get('/context-hub/action').handler
@@ -52,4 +54,16 @@ test('DSH routes are owner-only and status works without exposing credentials', 
   const unknown = await invoke(actionHandler, 'POST', { action: 'unknown' }, owner)
   assert.equal(unknown.status, 400)
   assert.match(unknown.json.error, /不支持/)
+  const appHandler = routes.get('/context-hub/feishu-app').handler
+  const appAction = routes.get('/context-hub/feishu-app/action').handler
+  assert.equal((await invoke(appHandler, 'GET', undefined, guest)).status, 403)
+  const appStatus = await invoke(appHandler, 'GET', undefined, owner)
+  assert.equal(appStatus.status, 200)
+  assert.equal(appStatus.json.ok, true)
+  assert.equal(appStatus.json.phase, 'idle')
+  assert.equal(appStatus.json.available, false)
+  assert.equal(JSON.stringify(appStatus.json).includes('appSecret'), false)
+  const missingCli = await invoke(appAction, 'POST', { action: 'start' }, owner)
+  assert.equal(missingCli.status, 400)
+  assert.match(missingCli.json.error, /未找到 lark-cli/)
 })

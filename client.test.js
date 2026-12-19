@@ -24,7 +24,7 @@ test('panel renders the signed-in read-only network organization graph and unifi
       items: [{ id: 'ctx_profile', kind: 'profile', title: 'Alpha Co', content: 'Shared public company goal', sourceMemberId: 'org_alpha', tags: ['agent-company'], updatedAt: '2026-12-19T12:00:00.000Z' }],
     },
   }
-  const stateValues = [info, 'https://context.example', [], '', '', '', '', false]
+  let stateValues = [info, 'https://context.example', [], '', '', '', '', false]
   let stateIndex = 0
   const react = {
     useState(initial) { const i = stateIndex++; return [i < stateValues.length ? stateValues[i] : initial, () => {}] },
@@ -57,4 +57,37 @@ test('panel renders the signed-in read-only network organization graph and unifi
     assert.equal(text.includes(expected), true, expected)
   }
   assert.equal(JSON.stringify(tree).includes('ucn_'), false)
+
+  let appNode
+  const findApp = node => {
+    if (Array.isArray(node)) return node.forEach(findApp)
+    if (!node || typeof node !== 'object') return
+    if (typeof node.tag === 'function' && node.tag.name === 'FeishuAppPanel') { appNode = node; return }
+    if (node.children) findApp(node.children)
+  }
+  findApp(tree)
+  assert.ok(appNode, 'the dedicated Feishu app wizard is part of every panel state')
+  stateValues = [{
+    available: true, phase: 'ready', profileName: 'context-hub', brand: 'feishu', appId: 'cli_demoapp123', createdAt: '2026-12-19T12:00:00.000Z',
+    verificationUrl: null, qrDataUrl: null, error: '', secretStored: true, appSecret: 'DO_NOT_LEAK',
+    reviewUrl: 'https://open.feishu.cn/app/cli_demoapp123/version', consoleUrl: 'https://open.feishu.cn/app/cli_demoapp123',
+    publish: { status: 'manual_required', message: '这个应用由飞书一键助手创建，飞书 API 不允许代提交发布审核。请打开发布页面完成。' },
+  }, '', '', '', false]
+  stateIndex = 0
+  const appTree = appNode.tag(appNode.props)
+  const appParts = []
+  const appButtons = []
+  const textIn = node => Array.isArray(node) ? node.map(textIn).join(' ') : typeof node === 'string' ? node : node?.children ? textIn(node.children) : ''
+  const walkApp = node => {
+    if (Array.isArray(node)) return node.forEach(walkApp)
+    if (typeof node === 'string' || typeof node === 'number') { appParts.push(String(node)); return }
+    if (!node || typeof node !== 'object') return
+    if (node.tag === 'button') appButtons.push(textIn(node.children))
+    if (node.children) walkApp(node.children)
+  }
+  walkApp(appTree)
+  const appText = appParts.join(' ')
+  for (const expected of ['专用飞书应用', 'cli_demoapp123', 'lark-cli profile', 'context-hub', '打开发布/审核页面', 'App Secret', '飞书一键助手创建']) assert.equal(appText.includes(expected), true, expected)
+  assert.equal(appText.includes('DO_NOT_LEAK'), false)
+  assert.equal(appButtons.includes('提交发布审核'), false, 'manual-only apps do not show a misleading API submit button')
 })

@@ -23,6 +23,12 @@ The current hub phase deliberately gives every Feishu-authenticated reader in a 
 
 Credentials are stored only in `~/.dsh/agent-context-hub/viewer-session.json`, mode 0600, and are never returned by the UI API. Use **退出本地登录** to clear the token locally. `--dev-auth` hubs are labelled as development-only in the page; never expose dev-auth publicly.
 
+## Dedicated Feishu app setup
+
+The panel also includes a **专用飞书应用** section that calls the official `lark-cli config init --new --name context-hub` one-click flow. It uses a dedicated `context-hub` CLI profile so it does not replace the user's existing DSH Feishu app. The panel shows the official verification link and QR code, automatically reads the resulting Feishu **App ID**, and keeps **App Secret out of the browser and plugin state** (it stays in lark-cli's local credential store, mode protected by the CLI).
+
+After the app exists, the panel can try Feishu's `POST /open-apis/application/v7/applications/:app_id/publish` through the configured profile. Feishu documents that this API only supports apps created in the developer console and may reject apps created via the one-click assistant; in that case the panel reports the refusal honestly and opens the app's developer-console release page so the owner can submit review manually. Losing that API call never fabricates a submitted state.
+
 ## Development / test
 
 ```sh
@@ -30,4 +36,4 @@ node --test *.test.js
 node --check index.js && node --check client.js && node --check hub-viewer.js
 ```
 
-See [docs/DETAIL.md](docs/DETAIL.md) for the visible controls and scope. This panel is intentionally a viewer; company creation, invitations, organization editing, bots and badges are managed through Agent Company and the Hub API.
+See [docs/DETAIL.md](docs/DETAIL.md) for the visible controls and scope. This panel is intentionally a viewer plus Feishu-app setup; company creation, invitations, organization editing, bots and badges are managed through Agent Company and the Hub API.

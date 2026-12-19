@@ -3,6 +3,7 @@
  * network reader. No company ledger, model context or agent tools are involved.
  */
 import { createHubViewer, hubSessionFile } from './hub-viewer.js'
+import { createFeishuAppSetup, feishuAppFile, resolveLarkCli } from './feishu-app.js'
 
 export const name = 'context-hub'
 export const inject = ['webServer']
@@ -31,7 +32,9 @@ async function readJsonBody(request, limit = 32 * 1024) {
 
 export function apply(ctx, config = {}) {
   const viewer = createHubViewer({ credentialsFile: hubSessionFile(config) })
+  const feishuApp = createFeishuAppSetup({ appFile: feishuAppFile(config), cliPath: resolveLarkCli(config) })
   const isOwner = peer => peer?.principal?.kind === 'owner'
+  ctx.effect(() => () => feishuApp.stop(), 'context-hub: stop pending Feishu app setup')
 
   ctx.effect(() => ctx.webServer.register({
     kind: 'exact', auth: 'required', path: '/context-hub/status',
@@ -59,6 +62,30 @@ export function apply(ctx, config = {}) {
       } catch (error) { return sendJson(response, 400, { ok: false, error: String(error?.message || error) }) }
     },
   }), 'context-hub: actions')
+
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact', auth: 'required', path: '/context-hub/feishu-app',
+    handler: async (request, response, peer) => {
+      if (!isOwner(peer)) return sendJson(response, 403, { ok: false, error: 'owner access required' })
+      if (request.method !== 'GET') return sendJson(response, 405, { ok: false, error: 'method not allowed' })
+      return sendJson(response, 200, { ok: true, ...feishuApp.status() })
+    },
+  }), 'context-hub: Feishu app status')
+
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact', auth: 'required', path: '/context-hub/feishu-app/action',
+    handler: async (request, response, peer) => {
+      if (!isOwner(peer)) return sendJson(response, 403, { ok: false, error: 'owner access required' })
+      if (request.method !== 'POST') return sendJson(response, 405, { ok: false, error: 'method not allowed' })
+      try {
+        const body = await readJsonBody(request)
+        const action = String(body.action || '')
+        if (action === 'start') return sendJson(response, 200, { ok: true, ...await feishuApp.start() })
+        if (action === 'submit-review') return sendJson(response, 200, { ok: true, ...await feishuApp.submitReview(body) })
+        throw new Error('不支持的飞书应用配置操作')
+      } catch (error) { return sendJson(response, 400, { ok: false, error: String(error?.message || error) }) }
+    },
+  }), 'context-hub: Feishu app actions')
 
   ctx.logger?.info?.('dsh-context-hub ready (read-only network viewer)')
 }
